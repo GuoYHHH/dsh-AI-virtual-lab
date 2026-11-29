@@ -1,0 +1,1 @@
+![Horizontal research workflow: a large concentric Tutor core on the left fans fine curves into Plan, which funnels into Coding; Coding, Critic and Examinant sit on one orbit with a dashed review loop back to Coding, and Examinant feeds a report panel below](preview.svg)

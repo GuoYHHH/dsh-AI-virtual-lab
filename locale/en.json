@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Virtual AI research institute",
+    "description": "A multi-agent research institute for DeepSeek Harness. A principal investigator fixes the direction, a planner produces the plan, and a coder and a reviewer iterate under a scientific critic until the work clears four acceptance gates (weighted rubric, critical-dimension floor, real command execution, blocking defects), with two human checkpoints in between. Ships a precision-instrument console in the right sidebar plus an in-chat card, eight research-domain templates (general CS, deep learning, computer vision, NLP, medical AI, autonomous driving, robotics, systems), and an optional project wiki whose entries are retrieved as evidence for every role.",
+    "detail": "docs/DETAIL.md"
+  }
+}

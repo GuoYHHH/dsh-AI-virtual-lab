@@ -1,0 +1,19 @@
+- insert:
+    - id: virtual-lab
+      name: 'dsh-plugin-virtual-lab'
+      config:
+        subagentProvider: 'spawn'
+        subagentDelivery: 'parent'
+        subagentTimeoutMs: 1800000
+        maxIterations: 4
+        rubricThreshold: 75
+        minItemScore: 6
+        execGatesRequired: true
+        requireDirectionGate: true
+        requirePlanGate: true
+        turnMaxTokens: 12000
+        execTimeoutMs: 180000
+        maxStepsPerPump: 250
+        maxRuns: 24
+        exposeHttp: true
+        llm: null

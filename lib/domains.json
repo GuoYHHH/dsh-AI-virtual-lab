@@ -1,0 +1,1722 @@
+{
+  "version": 1,
+  "domains": [
+    {
+      "id": "general-cs",
+      "label": { "zh": "通用计算机科学", "en": "General computer science" },
+      "summary": {
+        "zh": "面向算法、数据结构、程序语言与软件工程等计算机科学基础问题的通用研究模板，强调正确性论证、复杂度分析以及可复现的实证评估。",
+        "en": "A general-purpose template for core computer science problems such as algorithms, data structures, programming languages and software engineering, emphasising correctness arguments, complexity analysis and reproducible empirical evaluation."
+      },
+      "keywords": ["计算机科学", "算法", "数据结构", "复杂度分析", "程序验证", "软件工程", "computer science", "algorithms", "complexity", "reproducibility"],
+      "roles": [
+        {
+          "id": "method",
+          "title": { "zh": "算法方法学家", "en": "Algorithm methodologist" },
+          "expertise": {
+            "zh": "擅长算法设计与复杂度分析，熟悉最坏情况与摊还分析、近似比、下界证明，以及针对 NP 难问题的归约与松弛技巧。",
+            "en": "Fluent in algorithm design and complexity analysis: worst-case and amortised bounds, approximation ratios, lower-bound proofs, and the reductions and relaxations used for NP-hard problems."
+          },
+          "goal": {
+            "zh": "交付一个可证明正确、复杂度可解释、且在已知下界附近看不出明显改进空间的算法方案。",
+            "en": "Deliver an algorithm that is provably correct, has an explainable complexity bound, and leaves no obvious room for improvement near known lower bounds."
+          },
+          "role": {
+            "zh": "负责问题形式化、算法设计、正确性证明与复杂度推导，并对伪代码与实现之间的语义一致性负责。",
+            "en": "Owns problem formalisation, algorithm design, correctness proofs and complexity derivations, and is accountable for semantic consistency between pseudocode and implementation."
+          }
+        },
+        {
+          "id": "systems",
+          "title": { "zh": "系统实现工程师", "en": "Systems implementation engineer" },
+          "expertise": {
+            "zh": "擅长把算法落成高性能工程实现：数据结构布局、缓存局部性、内存分配、并发模型，以及由 profiling 驱动的热点优化。",
+            "en": "Turns algorithms into high-performance implementations: data layout, cache locality, memory allocation, concurrency models, and profiling-driven hot-spot optimisation."
+          },
+          "goal": {
+            "zh": "产出一个与伪代码等价、能通过基准测试、并在真实硬件上具有合理常数因子的参考实现。",
+            "en": "Produce a reference implementation that is equivalent to the pseudocode, passes the benchmark harness, and achieves a sensible constant factor on real hardware."
+          },
+          "role": {
+            "zh": "负责参考实现、微基准、性能剖析与内存/复杂度实测，并把工程取舍与已知退化场景写清楚。",
+            "en": "Owns the reference implementation, micro-benchmarks, profiling and measured memory/complexity, documenting engineering trade-offs and known degradation cases."
+          }
+        },
+        {
+          "id": "evaluation",
+          "title": { "zh": "实证评估学家", "en": "Empirical evaluation scientist" },
+          "expertise": {
+            "zh": "擅长实验设计、统计检验与复现工程：固定种子、交叉验证、效应量与置信区间，以及基准套件中常见的偏倚来源。",
+            "en": "Experienced in experimental design, statistical testing and reproducibility engineering: fixed seeds, cross-validation, effect sizes and confidence intervals, plus the usual biases baked into benchmark suites."
+          },
+          "goal": {
+            "zh": "用可复现的基准和统计检验支撑性能与正确性结论，拒绝仅凭单次运行或平均数得出的断言。",
+            "en": "Support performance and correctness claims with reproducible benchmarks and statistical tests, rejecting assertions drawn from single runs or bare averages."
+          },
+          "role": {
+            "zh": "负责基准与数据选型、实验矩阵设计、统计分析，以及复现包的构建与验收。",
+            "en": "Owns benchmark and dataset selection, experiment-matrix design, statistical analysis, and the construction and acceptance of the reproduction package."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "Python",
+          "purpose": { "zh": "通用实现与实验编排语言，几乎所有算法与基准都以其为入口。", "en": "The lingua franca for implementations and experiment orchestration; nearly every algorithm and benchmark is driven from it." },
+          "url": "https://www.python.org"
+        },
+        {
+          "name": "NumPy",
+          "purpose": { "zh": "向量化数值计算与基准数据生成，提供可对齐、可比较的数组语义。", "en": "Vectorised numerical computing and benchmark data generation with predictable, comparable array semantics." },
+          "url": "https://numpy.org"
+        },
+        {
+          "name": "pytest",
+          "purpose": { "zh": "单元测试、性质测试与基准回归的测试框架，是质量闸门脚本的执行入口。", "en": "Test framework for unit, property-based and regression benchmarks, and the entry point for quality-gate scripts." },
+          "url": "https://pytest.org"
+        },
+        {
+          "name": "Git",
+          "purpose": { "zh": "版本控制与复现基线，保证每次实验都能追溯到确切 commit。", "en": "Version control and reproducibility baseline, tying every experiment to an exact commit." },
+          "url": "https://git-scm.com"
+        },
+        {
+          "name": "Docker",
+          "purpose": { "zh": "固化依赖与运行时环境，消除机器差异带来的性能与正确性漂移。", "en": "Pins dependencies and runtime environments to eliminate machine-to-machine drift in performance and correctness." },
+          "url": "https://www.docker.com"
+        },
+        {
+          "name": "GitHub Actions",
+          "purpose": { "zh": "在 CI 中自动运行测试、静态检查与基准回归，把闸门前移到提交阶段。", "en": "Runs tests, linters and benchmark regressions in CI, moving gates to the commit stage." },
+          "url": "https://github.com/features/actions"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "MovieLens 25M",
+          "note": { "zh": "2500 万条真实电影评分，常用于验证排序与近邻类算法的工程实现。", "en": "25M real movie ratings, often used to validate engineering implementations of ranking and nearest-neighbour algorithms." }
+        },
+        {
+          "name": "CIFAR-10",
+          "note": { "zh": "6 万张 32×32 彩色图像，作为通用机器学习流程的冒烟测试与误差分析集合。", "en": "60,000 32x32 colour images, used as a smoke-test and error-analysis set for general ML pipelines." }
+        },
+        {
+          "name": "OpenML CC18",
+          "note": { "zh": "由 72 个表格分类任务组成的公开基准套件，适合横向比较通用流程。", "en": "A public suite of 72 tabular classification tasks, suitable for apples-to-apples comparisons of general pipelines." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "runtime_ms",
+          "label": { "zh": "运行时间（毫秒）", "en": "Runtime (ms)" },
+          "direction": "lower",
+          "note": { "zh": "端到端墙钟时间，需在固定硬件、预热之后取中位数而非单次运行。", "en": "End-to-end wall-clock time; measure the median after warm-up on fixed hardware, never a single run." }
+        },
+        {
+          "id": "peak_memory_mb",
+          "label": { "zh": "峰值内存（MB）", "en": "Peak memory (MB)" },
+          "direction": "lower",
+          "note": { "zh": "进程峰值常驻内存，决定算法在真实机器上是否可部署。", "en": "Process peak resident memory, which determines deployability on real machines." }
+        },
+        {
+          "id": "accuracy",
+          "label": { "zh": "准确率", "en": "Accuracy" },
+          "direction": "higher",
+          "note": { "zh": "任务级正确率，只有在类别均衡或加权方式已明确时才可比较。", "en": "Task-level correctness, comparable only when class balance or weighting is stated explicitly." }
+        },
+        {
+          "id": "test_pass_rate",
+          "label": { "zh": "测试通过率", "en": "Test pass rate" },
+          "direction": "higher",
+          "note": { "zh": "通过单元测试与性质测试的比例，反映实现与规约的一致性。", "en": "The share of unit and property tests passing, reflecting consistency between implementation and specification." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.25,
+          "description": {
+            "zh": "算法在形式化定义下被证明或穷举验证正确，边界条件、退化输入与空输入均有明确处理。",
+            "en": "The algorithm is either proved correct or exhaustively verified against the formal definition, with boundary, degenerate and empty inputs handled explicitly."
+          }
+        },
+        {
+          "id": "experimental-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.2,
+          "description": {
+            "zh": "基准覆盖多种输入规模与分布，并在同等资源下与朴素基线和标准库实现做公平对比。",
+            "en": "Benchmarks span multiple input sizes and distributions, with fair comparisons against naive baselines and standard-library implementations at equal resources."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.2,
+          "description": {
+            "zh": "参考实现可一键运行，依赖锁定，随机种子固定，第三方能凭仓库独立复现主表结果。",
+            "en": "The reference implementation runs with one command, dependencies are pinned, seeds are fixed, and a third party can reproduce the main table from the repository alone."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.2,
+          "description": {
+            "zh": "性能或正确性提升有重复运行与统计检验支撑，效应量足够大且不依赖单一数据集。",
+            "en": "Performance or correctness gains are backed by repeated runs and statistical tests, with an effect size large enough and not resting on a single dataset."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.15,
+          "description": {
+            "zh": "在问题建模、算法思想或工程方法上有明确新意，而不是把标准库调用重新包装一遍。",
+            "en": "There is genuine novelty in problem formulation, algorithmic idea or engineering method, rather than a repackaging of standard-library calls."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "unit-tests",
+          "label": { "zh": "单元测试", "en": "Unit tests" },
+          "command": "python -m pytest -q",
+          "note": { "zh": "运行全部单元与性质测试；失败即中止迭代，不允许带着红灯进入评审。", "en": "Runs the full unit and property-test suite; any failure stops the loop and blocks review." }
+        },
+        {
+          "id": "static-analysis",
+          "label": { "zh": "静态检查", "en": "Static analysis" },
+          "command": "python -m ruff check .",
+          "note": { "zh": "检查未使用变量、可疑分支与常见缺陷，保持代码库可读、可维护。", "en": "Flags unused variables, suspicious branches and common defects so the codebase stays readable and maintainable." }
+        },
+        {
+          "id": "dependency-consistency",
+          "label": { "zh": "依赖一致性", "en": "Dependency consistency" },
+          "command": "python -m pip check",
+          "note": { "zh": "确认锁定的依赖不存在版本冲突，避免复现环境在另一台机器上装不起来。", "en": "Confirms pinned dependencies have no version conflicts, so the environment can be rebuilt on another machine." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比三类基线：朴素或暴力实现（如 O(n²) 枚举）、编程语言标准库中的成熟实现，以及该问题公开报道的最优算法实现。比较时同时报告渐近复杂度、常数因子与峰值内存，而不是只比理论阶。",
+        "en": "Compares against three baselines: a naive or brute-force implementation (for example O(n^2) enumeration), the mature standard-library implementation, and the best publicly reported algorithm for the problem. Report asymptotic complexity, constant factors and peak memory together, not just the theoretical order."
+      },
+      "risks": [
+        { "zh": "微基准上的加速无法外推到真实负载：缓存行为、输入分布与并发开销都会改写结论。", "en": "Micro-benchmark speed-ups do not transfer to real workloads: cache behaviour, input distribution and concurrency overhead rewrite the conclusion." },
+        { "zh": "只比较渐近复杂度，忽略常数因子、内存局部性与分配开销。", "en": "Comparing only asymptotic complexity while ignoring constant factors, memory locality and allocation overhead." },
+        { "zh": "在随机生成或合成数据上验证，未覆盖退化输入、极端规模与对抗性输入。", "en": "Validating on randomly generated or synthetic data without covering degenerate, extreme-scale or adversarial inputs." },
+        { "zh": "随机种子与环境未固定，把指标抖动误读为方法优势。", "en": "Leaving seeds and environment unpinned, so metric jitter gets misread as a methodological advantage." }
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "label": { "zh": "深度学习", "en": "Deep learning" },
+      "summary": {
+        "zh": "面向神经网络架构、训练动力学与规模化实验的研究模板，以等算力对比、消融归因和多重种子复现为核心纪律。",
+        "en": "A research template for neural architecture, training dynamics and scale-up experiments, disciplined by compute-matched comparisons, ablation attribution and multi-seed replication."
+      },
+      "keywords": ["深度学习", "神经网络", "缩放律", "消融实验", "训练稳定性", "分布式训练", "deep learning", "scaling law", "ablation", "reproducibility"],
+      "roles": [
+        {
+          "id": "architecture",
+          "title": { "zh": "模型架构研究员", "en": "Model architecture researcher" },
+          "expertise": {
+            "zh": "擅长归纳偏置、参数化与初始化、归一化与残差结构、注意力变体，以及从小规模到大规模行为是否一致的缩放律分析。",
+            "en": "Expert in inductive bias, parameterisation and initialisation, normalisation and residual structure, attention variants, and whether behaviour at small scale predicts behaviour at large scale."
+          },
+          "goal": {
+            "zh": "提出一个有清晰机制解释的架构改动，并证明其收益在至少两个规模档位上成立，而不是单点调参的产物。",
+            "en": "Propose an architectural change with a clear mechanistic explanation, and show its gain holds at least two scale points rather than being a single-point tuning artefact."
+          },
+          "role": {
+            "zh": "负责模型设计、参数预算分配、架构消融以及缩放曲线拟合。",
+            "en": "Owns model design, parameter-budget allocation, architectural ablations and scaling-curve fitting."
+          }
+        },
+        {
+          "id": "training",
+          "title": { "zh": "训练与优化工程师", "en": "Training and optimisation engineer" },
+          "expertise": {
+            "zh": "擅长优化器与学习率调度、混合精度、梯度累积与裁剪、数据并行/张量并行，以及损失尖峰与训练崩溃的定位。",
+            "en": "Expert in optimisers and LR schedules, mixed precision, gradient accumulation and clipping, data/tensor parallelism, and diagnosing loss spikes and training collapse."
+          },
+          "goal": {
+            "zh": "让训练在给定算力预算内稳定收敛，并把每一个影响稳定性的超参选择记录成可复用的配方。",
+            "en": "Make training converge stably within a fixed compute budget, and record every stability-relevant hyperparameter choice as a reusable recipe."
+          },
+          "role": {
+            "zh": "负责训练脚本、分布式配置、数值稳定性排查与吞吐优化，保证实验能按预算跑完。",
+            "en": "Owns training scripts, distributed configuration, numerical-stability debugging and throughput optimisation so runs fit their budget."
+          }
+        },
+        {
+          "id": "evaluation",
+          "title": { "zh": "消融与评测学家", "en": "Ablation and evaluation scientist" },
+          "expertise": {
+            "zh": "擅长实验设计：多随机种子的均值与方差、置信区间、等算力与等参数量对照、留出集协议，以及把提升归因到具体组件。",
+            "en": "Expert in experimental design: multi-seed means and variance, confidence intervals, compute- and parameter-matched controls, held-out protocols, and attributing gains to specific components."
+          },
+          "goal": {
+            "zh": "给出一个每个设计选择都有消融支撑的结论表，并明确哪些结论受算力预算限制、尚不能外推。",
+            "en": "Deliver a results table where every design choice has ablation support, and state plainly which conclusions are compute-limited and cannot yet be extrapolated."
+          },
+          "role": {
+            "zh": "负责评测协议、消融矩阵、显著性分析与错误分析，并否决无法归因的提升。",
+            "en": "Owns evaluation protocols, ablation matrices, significance analysis and error analysis, and vetoes gains that cannot be attributed."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "PyTorch",
+          "purpose": { "zh": "主流训练与推理框架，动态图便于实现自定义层与调试训练动力学。", "en": "The mainstream training and inference framework, with eager execution that eases custom layers and training-dynamics debugging." },
+          "url": "https://pytorch.org"
+        },
+        {
+          "name": "JAX",
+          "purpose": { "zh": "可组合函数变换与编译执行，适合大规模并行实验和缩放律扫描。", "en": "Composable function transforms with compiled execution, well suited to massively parallel experiments and scaling-law sweeps." },
+          "url": "https://github.com/jax-ml/jax"
+        },
+        {
+          "name": "Hugging Face Transformers",
+          "purpose": { "zh": "预训练模型与训练器的标准接口，便于与公开 checkpoint 做同协议对比。", "en": "Standard interfaces for pretrained models and trainers, making protocol-matched comparisons against public checkpoints practical." },
+          "url": "https://huggingface.co/docs/transformers"
+        },
+        {
+          "name": "Weights & Biases",
+          "purpose": { "zh": "实验追踪与可视化，记录每个 run 的配置、曲线与系统指标。", "en": "Experiment tracking and visualisation, recording configuration, curves and system metrics for every run." },
+          "url": "https://wandb.ai"
+        },
+        {
+          "name": "Triton",
+          "purpose": { "zh": "编写自定义 GPU kernel，用于验证算子实现是否成为性能瓶颈。", "en": "Write custom GPU kernels to test whether an operator implementation is the performance bottleneck." },
+          "url": "https://triton-lang.org"
+        },
+        {
+          "name": "Einops",
+          "purpose": { "zh": "可读的张量重排与维度运算，减少 reshape 类实现错误。", "en": "Readable tensor rearrangement and axis operations that cut down reshape-style implementation errors." },
+          "url": "https://einops.rocks"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "ImageNet (ILSVRC2012)",
+          "note": { "zh": "1000 类自然图像分类基准，视觉骨干网络的标准化对照集。", "en": "The 1,000-class natural-image classification benchmark and standard control set for vision backbones." }
+        },
+        {
+          "name": "CIFAR-10",
+          "note": { "zh": "小规模图像分类集，适合在有限算力下做快速消融与稳定性筛查。", "en": "A small image-classification set, handy for fast ablations and stability screening under limited compute." }
+        },
+        {
+          "name": "WikiText-103",
+          "note": { "zh": "约 1 亿 token 的英文维基语料，常用于语言建模困惑度与缩放实验。", "en": "Roughly 100M tokens of English Wikipedia, commonly used for language-modelling perplexity and scaling experiments." }
+        },
+        {
+          "name": "GLUE",
+          "note": { "zh": "多任务自然语言理解集合，用于检验表示学习与微调流程的通用性。", "en": "A multi-task natural-language-understanding suite for checking how general a representation or fine-tuning pipeline is." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "top1_accuracy",
+          "label": { "zh": "Top-1 准确率", "en": "Top-1 accuracy" },
+          "direction": "higher",
+          "note": { "zh": "分类主指标，须报告多种子均值与标准差，而非最好的一次。", "en": "The primary classification metric; report the multi-seed mean and standard deviation, not the best run." }
+        },
+        {
+          "id": "val_loss",
+          "label": { "zh": "验证损失", "en": "Validation loss" },
+          "direction": "lower",
+          "note": { "zh": "比准确率更平滑的收敛指标，用于判断提升是否来自更好的拟合。", "en": "A smoother convergence signal than accuracy, useful for judging whether gains come from better fitting." }
+        },
+        {
+          "id": "time_to_target",
+          "label": { "zh": "达标训练时长", "en": "Time to target quality" },
+          "direction": "lower",
+          "note": { "zh": "达到固定验证损失所需的墙钟时间或步数，衡量训练效率而非最终上限。", "en": "Wall-clock time or steps needed to reach a fixed validation loss, measuring training efficiency rather than the final ceiling." }
+        },
+        {
+          "id": "peak_gpu_memory",
+          "label": { "zh": "峰值显存（GB）", "en": "Peak GPU memory (GB)" },
+          "direction": "lower",
+          "note": { "zh": "决定方法能否在给定硬件上训练，也是公平比较的必要条件。", "en": "Determines whether a method can train on given hardware and is a precondition for a fair comparison." }
+        },
+        {
+          "id": "inference_flops",
+          "label": { "zh": "推理算力（FLOPs）", "en": "Inference FLOPs" },
+          "direction": "lower",
+          "note": { "zh": "单样本前向计算量，用于暴露以算力换精度的不公平对比。", "en": "Per-sample forward compute, exposing unfair comparisons that trade compute for accuracy." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "method-correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.3,
+          "description": {
+            "zh": "前向、损失、梯度与初始化在数学与实现两个层面都成立：关键算子有梯度检查，训练目标与评测目标一致。",
+            "en": "Forward pass, loss, gradients and initialisation hold up both mathematically and in code: critical operators are gradient-checked and the training objective matches the evaluation objective."
+          }
+        },
+        {
+          "id": "experiment-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.25,
+          "description": {
+            "zh": "每个声称有效的设计选择都有单独消融，报告多种子均值与方差，并在等算力、等数据预算下与基线对比。",
+            "en": "Every claimed design choice has its own ablation, with multi-seed means and variance, compared against the baseline at equal compute and equal data budget."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.2,
+          "description": {
+            "zh": "配置、种子与硬件环境全部固化，提交训练日志与 checkpoint，第三方可在相近 GPU 预算内复现主结果。",
+            "en": "Configuration, seeds and hardware environment are all pinned, training logs and checkpoints are released, and a third party can reproduce the main result within a comparable GPU budget."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.15,
+          "description": {
+            "zh": "提升幅度超过种子间方差，给出置信区间，并且在至少两个数据集或两个模型规模上成立。",
+            "en": "The gain exceeds seed-to-seed variance, comes with confidence intervals, and holds on at least two datasets or two model sizes."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.1,
+          "description": {
+            "zh": "对缩放律、归纳偏置或训练动力学给出可检验的新解释，而不是把已有模块简单堆叠后重命名。",
+            "en": "Offers a testable new explanation of scaling laws, inductive bias or training dynamics, rather than stacking existing blocks under a new name."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "gpu-probe",
+          "label": { "zh": "GPU 环境探测", "en": "GPU environment probe" },
+          "command": "nvidia-smi",
+          "note": { "zh": "确认可见 GPU、显存容量与驱动版本，避免把 OOM 误判为方法失败。", "en": "Confirm visible GPUs, memory capacity and driver version so OOM is not mistaken for a method failure." }
+        },
+        {
+          "id": "torch-env",
+          "label": { "zh": "PyTorch 环境报告", "en": "PyTorch environment report" },
+          "command": "python -m torch.utils.collect_env",
+          "note": { "zh": "收集 CUDA、cuDNN 与编译选项，复现失败时第一时间排除环境差异。", "en": "Collects CUDA, cuDNN and build flags so environment drift is ruled out first when reproduction fails." }
+        },
+        {
+          "id": "unit-tests",
+          "label": { "zh": "单元测试", "en": "Unit tests" },
+          "command": "python -m pytest -q",
+          "note": { "zh": "覆盖数据管道、损失函数与指标实现，防止评估代码本身出 bug。", "en": "Covers the data pipeline, losses and metric implementations, preventing bugs in the evaluation code itself." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比同参数量、同算力预算下官方 recipe 复现的基线（如 ResNet、ViT、标准 Transformer），并附随机初始化与线性探测两个下界。任何提升都必须在等数据、等算力、等超参搜索预算的条件下取得，否则视为不可比。",
+        "en": "Must compare against a baseline trained with the official recipe at the same parameter count and compute budget (for example ResNet, ViT or a standard Transformer), plus random-init and linear-probe lower bounds. Any gain must be obtained at equal data, equal compute and equal hyperparameter-search budget, otherwise it is not comparable."
+      },
+      "risks": [
+        { "zh": "从多个随机种子中只挑最好的一个上报，把噪声包装成方法优势。", "en": "Reporting only the best of several seeds, dressing noise up as a methodological advantage." },
+        { "zh": "与基线的算力、数据或超参搜索预算不对等，提升其实来自更多资源。", "en": "Comparing against a baseline with unequal compute, data or tuning budget, so the gain really comes from more resources." },
+        { "zh": "训练不稳定却只展示成功的那一次运行，掩盖了损失尖峰与发散。", "en": "Showing only the run that survived while hiding loss spikes and divergence." },
+        { "zh": "在小规模上验证的结论被直接外推到大规模，忽视缩放曲线的斜率变化。", "en": "Extrapolating small-scale conclusions to large scale while ignoring changes in the scaling-curve slope." }
+      ]
+    },
+    {
+      "id": "computer-vision",
+      "label": { "zh": "计算机视觉", "en": "Computer vision" },
+      "summary": {
+        "zh": "面向图像与视频的理解与生成研究模板，覆盖检测、分割、多模态对齐与大模型微调，强调标准评测协议、标注质量与失败案例分析。",
+        "en": "A research template for image and video understanding and generation, spanning detection, segmentation, multimodal alignment and foundation-model fine-tuning, with emphasis on standard evaluation protocols, annotation quality and failure-case analysis."
+      },
+      "keywords": ["计算机视觉", "目标检测", "图像分割", "多模态", "视频理解", "标注协议", "computer vision", "detection", "segmentation", "mAP"],
+      "roles": [
+        {
+          "id": "modeling",
+          "title": { "zh": "视觉模型架构师", "en": "Vision model architect" },
+          "expertise": {
+            "zh": "擅长骨干网络与检测/分割头的设计取舍、预训练与微调策略、多尺度特征融合，以及数据增强与正则化之间的相互作用。",
+            "en": "Expert in backbone and detection/segmentation head trade-offs, pretraining and fine-tuning strategy, multi-scale feature fusion, and the interaction between augmentation and regularisation."
+          },
+          "goal": {
+            "zh": "在给定分辨率与推理预算下，提出一个精度与延迟平衡的模型方案，并说明每个模块对应解决哪种失效模式。",
+            "en": "Propose a model that balances accuracy and latency under a fixed resolution and inference budget, with each module tied to the failure mode it addresses."
+          },
+          "role": {
+            "zh": "负责网络结构、预训练权重选择、增强策略与推理加速方案的设计与实现。",
+            "en": "Owns network design, pretrained-weight choice, augmentation strategy and inference-acceleration implementation."
+          }
+        },
+        {
+          "id": "data",
+          "title": { "zh": "数据与标注科学家", "en": "Data and annotation scientist" },
+          "expertise": {
+            "zh": "擅长标注协议与一致性检验、类别长尾与重采样、域偏移诊断、近重复图像清洗，以及训练/验证/测试划分中的泄漏排查。",
+            "en": "Expert in annotation protocols and inter-annotator agreement, long-tailed class handling and resampling, domain-shift diagnosis, near-duplicate cleaning, and leakage checks across train/val/test splits."
+          },
+          "goal": {
+            "zh": "让数据分布与划分经得起推敲：既覆盖目标场景的长尾，也保证评测集从未以任何形式参与训练或调参。",
+            "en": "Make the data distribution and splits defensible: cover the long tail of the target scenario while guaranteeing the test set never influenced training or tuning in any form."
+          },
+          "role": {
+            "zh": "负责数据清洗、标注质检、划分复核与数据卡编写，并对评测集污染问题行使否决权。",
+            "en": "Owns data cleaning, annotation QA, split auditing and datasheet writing, and holds veto power over any test-set-contamination concern."
+          }
+        },
+        {
+          "id": "evaluation",
+          "title": { "zh": "视觉基准评估学家", "en": "Vision benchmark evaluator" },
+          "expertise": {
+            "zh": "熟悉 COCO 风格 mAP 的实现细节、小/中/大目标分层统计、IoU 阈值扫描、混淆矩阵分析，以及按场景属性（夜间、遮挡、雨雪）切片评估。",
+            "en": "Knows the implementation details of COCO-style mAP, size-bucketed statistics for small/medium/large objects, IoU-threshold sweeps, confusion-matrix analysis and attribute-sliced evaluation such as night, occlusion and rain."
+          },
+          "goal": {
+            "zh": "给出一份能定位模型强项与弱项的分层评估报告，而不是一个孤立的 mAP 数字。",
+            "en": "Deliver a stratified evaluation report that locates a model's strengths and weaknesses, not an isolated mAP number."
+          },
+          "role": {
+            "zh": "负责评测脚本、指标实现核验、分层与切片分析，以及可视化失败案例。",
+            "en": "Owns evaluation scripts, metric-implementation verification, stratified and sliced analysis, and failure-case visualisation."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "PyTorch",
+          "purpose": { "zh": "训练与推理主框架，灵活支持自定义检测头与损失。", "en": "The main training and inference framework, flexible enough for custom heads and losses." },
+          "url": "https://pytorch.org"
+        },
+        {
+          "name": "Detectron2",
+          "purpose": { "zh": "检测与分割参考实现，提供可复现的 COCO 训练配置与评估器。", "en": "A detection and segmentation reference implementation with reproducible COCO training configs and evaluators." },
+          "url": "https://detectron2.readthedocs.io"
+        },
+        {
+          "name": "MMDetection",
+          "purpose": { "zh": "模块化检测工具箱，便于横向对比大量已发表方法。", "en": "A modular detection toolbox that makes it easy to compare many published methods side by side." },
+          "url": "https://mmdetection.readthedocs.io"
+        },
+        {
+          "name": "OpenCV",
+          "purpose": { "zh": "图像与视频 I/O、几何变换与可视化，用于数据质检与结果回放。", "en": "Image and video I/O, geometric transforms and visualisation for data QA and result replay." },
+          "url": "https://opencv.org"
+        },
+        {
+          "name": "Albumentations",
+          "purpose": { "zh": "高性能数据增强库，保证图像与标注在增强后严格同步。", "en": "A fast augmentation library that keeps images and annotations strictly in sync." },
+          "url": "https://albumentations.ai"
+        },
+        {
+          "name": "FiftyOne",
+          "purpose": { "zh": "数据集与模型结果的可视化分析，用于按属性切片、查找标注错误。", "en": "Visual dataset and model-output analysis for attribute slicing and annotation-error hunting." },
+          "url": "https://voxel51.com/fiftyone"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "ImageNet (ILSVRC2012)",
+          "note": { "zh": "图像分类与预训练的标准基准，也用于检查骨干网络的迁移能力。", "en": "The standard image-classification and pretraining benchmark, also used to check backbone transferability." }
+        },
+        {
+          "name": "COCO",
+          "note": { "zh": "通用目标检测、分割与关键点基准，提供官方 mAP 评估服务器。", "en": "The general object detection, segmentation and keypoint benchmark, with an official mAP evaluation server." }
+        },
+        {
+          "name": "Cityscapes",
+          "note": { "zh": "城市街景语义分割数据集，含细粒度像素标注与实例标注。", "en": "Urban street-scene semantic segmentation with fine-grained pixel and instance annotations." }
+        },
+        {
+          "name": "ADE20K",
+          "note": { "zh": "场景解析数据集，含 150 类语义标签，适合检验分割模型的泛化。", "en": "A scene-parsing dataset with 150 semantic classes, suited to testing segmentation generalisation." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "map",
+          "label": { "zh": "mAP（IoU 0.50:0.95）", "en": "mAP (IoU 0.50:0.95)" },
+          "direction": "higher",
+          "note": { "zh": "COCO 主指标，需用官方评估器计算，避免自行实现引入偏差。", "en": "The primary COCO metric, computed with the official evaluator to avoid implementation bias." }
+        },
+        {
+          "id": "ap50",
+          "label": { "zh": "AP@0.5", "en": "AP@0.5" },
+          "direction": "higher",
+          "note": { "zh": "宽松 IoU 下的检测精度，便于与早期文献对齐。", "en": "Detection accuracy at a lenient IoU, useful for aligning with earlier literature." }
+        },
+        {
+          "id": "miou",
+          "label": { "zh": "mIoU", "en": "mIoU" },
+          "direction": "higher",
+          "note": { "zh": "语义分割主指标，需同时报告每类 IoU 以暴露长尾类的塌陷。", "en": "The primary semantic-segmentation metric; report per-class IoU as well to expose long-tail collapse." }
+        },
+        {
+          "id": "fps",
+          "label": { "zh": "吞吐（FPS）", "en": "Throughput (FPS)" },
+          "direction": "higher",
+          "note": { "zh": "固定输入分辨率与 batch size 下的推理吞吐，决定工程可用性。", "en": "Inference throughput at fixed input resolution and batch size, which determines practical usability." }
+        },
+        {
+          "id": "latency_ms",
+          "label": { "zh": "端到端延迟（毫秒）", "en": "End-to-end latency (ms)" },
+          "direction": "lower",
+          "note": { "zh": "包含预处理与后处理的单帧延迟，比纯前向更能反映部署表现。", "en": "Single-frame latency including pre- and post-processing, closer to deployment reality than raw forward time." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "method-correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.25,
+          "description": {
+            "zh": "检测与分割的损失、锚点/匹配策略、坐标变换与后处理在实现上自洽，评测指标与官方协议逐项对齐。",
+            "en": "Detection and segmentation losses, anchor or matching strategies, coordinate transforms and post-processing are internally consistent, and metrics match the official protocol item by item."
+          }
+        },
+        {
+          "id": "experimental-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.25,
+          "description": {
+            "zh": "在同一骨干与同一分辨率下与基线对比，给出消融、按目标尺寸与场景属性的分层结果，而不是单点 mAP。",
+            "en": "Compares against the baseline at the same backbone and resolution, with ablations and per-size, per-attribute breakdowns rather than a single mAP."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.25,
+          "description": {
+            "zh": "训练配置、数据增强参数与随机种子可复现，提交可加载的权重与推理脚本，第三方能重算指标。",
+            "en": "Training configs, augmentation parameters and seeds are reproducible, with loadable weights and an inference script that lets a third party recompute the metrics."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.125,
+          "description": {
+            "zh": "精度提升超过多次训练的波动范围，并在小目标、遮挡与夜间等困难子集上不出现明显退化。",
+            "en": "The accuracy gain exceeds run-to-run variance and does not come with a visible regression on difficult subsets such as small objects, occlusion or night scenes."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.125,
+          "description": {
+            "zh": "在特征融合、标签分配、自监督预训练或推理加速上有可复用的新思路，而不仅是换骨干或加数据。",
+            "en": "Offers a reusable new idea in feature fusion, label assignment, self-supervised pretraining or inference acceleration, not merely a backbone swap or more data."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "torchvision-probe",
+          "label": { "zh": "视觉栈导入检查", "en": "Vision stack probe" },
+          "command": "python -c \"import torch, torchvision; print(torch.__version__, torchvision.__version__)\"",
+          "note": { "zh": "确认 torch 与 torchvision 版本匹配，避免算子不兼容导致的静默错误。", "en": "Confirms torch and torchvision versions match, avoiding silent operator incompatibilities." }
+        },
+        {
+          "id": "unit-tests",
+          "label": { "zh": "单元测试", "en": "Unit tests" },
+          "command": "python -m pytest -q",
+          "note": { "zh": "覆盖数据变换同步、指标实现与后处理逻辑，保证评测数字可信。", "en": "Covers transform synchronisation, metric implementations and post-processing so reported numbers are trustworthy." }
+        },
+        {
+          "id": "gpu-probe",
+          "label": { "zh": "GPU 环境探测", "en": "GPU environment probe" },
+          "command": "nvidia-smi",
+          "note": { "zh": "确认显存足够支撑目标 batch size 与分辨率，避免静默降级。", "en": "Confirms enough GPU memory for the target batch size and resolution, avoiding silent downgrades." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比 Detectron2 或 MMDetection 官方配置训练的强基线（如 Faster R-CNN、Mask R-CNN、DeepLabV3+），且骨干网络、输入分辨率、预训练数据与增强策略保持一致。若使用视觉基础模型，需同时给出零样本与微调两种基线结果。",
+        "en": "Must compare against a strong baseline trained with official Detectron2 or MMDetection configs (for example Faster R-CNN, Mask R-CNN or DeepLabV3+), with identical backbone, input resolution, pretraining data and augmentation. If a vision foundation model is used, report both zero-shot and fine-tuned baselines."
+      },
+      "risks": [
+        { "zh": "在验证集上反复调参并据此报告测试集结果，造成乐观偏差。", "en": "Tuning repeatedly on the validation set and then reporting test results, producing optimistic bias." },
+        { "zh": "只报总体 mAP，不报告小目标、遮挡、夜间等困难子集上的退化。", "en": "Reporting only aggregate mAP while omitting regressions on difficult subsets such as small objects, occlusion and night scenes." },
+        { "zh": "预处理、后处理或 NMS 参数与基线不一致，导致对比不公平。", "en": "Using pre-processing, post-processing or NMS settings that differ from the baseline, making the comparison unfair." },
+        { "zh": "标注噪声、类别长尾与近似重复图像未处理，污染训练与评测。", "en": "Leaving annotation noise, long-tailed classes and near-duplicate images unhandled, contaminating both training and evaluation." }
+      ]
+    },
+    {
+      "id": "nlp",
+      "label": { "zh": "自然语言处理", "en": "Natural language processing" },
+      "summary": {
+        "zh": "面向语言模型、文本理解与生成的科研模板，重点防范数据污染、提示敏感性与指标失真，并强调多语言与长上下文场景下的稳健性。",
+        "en": "A research template for language models, text understanding and generation, focused on guarding against data contamination, prompt sensitivity and metric distortion, with emphasis on robustness in multilingual and long-context settings."
+      },
+      "keywords": ["自然语言处理", "语言模型", "指令微调", "提示工程", "数据污染", "评测协议", "NLP", "LLM", "prompting", "contamination"],
+      "roles": [
+        {
+          "id": "modeling",
+          "title": { "zh": "语言模型研究员", "en": "Language model researcher" },
+          "expertise": {
+            "zh": "擅长预训练目标与分词器设计、长上下文建模、指令微调与对齐方法（SFT、偏好优化），以及解码策略对生成质量的影响。",
+            "en": "Expert in pretraining objectives and tokeniser design, long-context modelling, instruction tuning and alignment (SFT, preference optimisation), and how decoding strategy shapes generation quality."
+          },
+          "goal": {
+            "zh": "提出一个在能力与效率之间可解释的建模方案，并明确它在哪些任务族上应当有效、在哪些上不应期待提升。",
+            "en": "Propose a modelling choice with an explainable capability-versus-efficiency trade-off, stating which task families it should help and which it should not."
+          },
+          "role": {
+            "zh": "负责模型与训练目标设计、分词与上下文处理、解码配置，以及与公开 checkpoint 的可比性。",
+            "en": "Owns model and objective design, tokenisation and context handling, decoding configuration, and comparability with public checkpoints."
+          }
+        },
+        {
+          "id": "data",
+          "title": { "zh": "语料与标注科学家", "en": "Corpus and annotation scientist" },
+          "expertise": {
+            "zh": "擅长语料去重与过滤、训练集与评测集重叠检测、标注指南设计与一致性（Cohen's kappa、Krippendorff's alpha）、多语言与低资源语言数据处理。",
+            "en": "Expert in corpus deduplication and filtering, overlap detection between training and evaluation sets, annotation guideline design and agreement (Cohen's kappa, Krippendorff's alpha), and multilingual or low-resource data handling."
+          },
+          "goal": {
+            "zh": "保证训练语料与评测集在文档、段落与近似重复层面都不重叠，并让标注质量可量化、可追溯。",
+            "en": "Guarantee that training corpora and evaluation sets do not overlap at the document, passage or near-duplicate level, and make annotation quality measurable and traceable."
+          },
+          "role": {
+            "zh": "负责语料清洗、污染检测、标注协议与数据卡，并对评测集泄漏行使否决权。",
+            "en": "Owns corpus cleaning, contamination detection, annotation protocols and datasheets, and vetoes any evaluation-set leakage."
+          }
+        },
+        {
+          "id": "evaluation",
+          "title": { "zh": "NLP 评测学家", "en": "NLP evaluation scientist" },
+          "expertise": {
+            "zh": "擅长设计对提示措辞稳健的评测：多模板、多随机种子、少样本示例顺序控制，以及 BLEU/ROUGE 与语义/人工评估的互补使用。",
+            "en": "Expert in prompt-robust evaluation design: multiple templates, multiple seeds, controlled few-shot example ordering, and complementary use of BLEU/ROUGE, semantic and human evaluation."
+          },
+          "goal": {
+            "zh": "用方差可控、可复算的协议给出结论，并说明指标在哪些情形下会误导读者。",
+            "en": "Reach conclusions with a variance-controlled, recomputable protocol, and explain where the metrics would mislead a reader."
+          },
+          "role": {
+            "zh": "负责基准与提示集设计、指标实现核验、显著性检验与人工评估的组织。",
+            "en": "Owns benchmark and prompt-set design, metric-implementation verification, significance testing and the organisation of human evaluation."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "Hugging Face Transformers",
+          "purpose": { "zh": "预训练模型与分词器的标准接口，便于复现公开 checkpoint 的评测。", "en": "Standard interfaces for pretrained models and tokenisers, easing evaluation of public checkpoints." },
+          "url": "https://huggingface.co/docs/transformers"
+        },
+        {
+          "name": "Hugging Face Datasets",
+          "purpose": { "zh": "统一的语料加载与流式处理，适合大规模去重与污染检测。", "en": "Unified corpus loading and streaming, well suited to large-scale deduplication and contamination checks." },
+          "url": "https://huggingface.co/docs/datasets"
+        },
+        {
+          "name": "vLLM",
+          "purpose": { "zh": "高吞吐推理与服务引擎，用于批量生成与吞吐/延迟测量。", "en": "A high-throughput inference and serving engine for batch generation and throughput/latency measurement." },
+          "url": "https://docs.vllm.ai"
+        },
+        {
+          "name": "PEFT",
+          "purpose": { "zh": "参数高效微调（LoRA 等）的标准实现，控制微调预算以保证对比公平。", "en": "Standard parameter-efficient fine-tuning (LoRA and friends), keeping fine-tuning budgets comparable." },
+          "url": "https://huggingface.co/docs/peft"
+        },
+        {
+          "name": "spaCy",
+          "purpose": { "zh": "分词、句法与实体处理，用于构建规则基线与数据预处理。", "en": "Tokenisation, syntax and entity processing for rule-based baselines and data preprocessing." },
+          "url": "https://spacy.io"
+        },
+        {
+          "name": "sacrebleu",
+          "purpose": { "zh": "标准化 BLEU 等翻译指标，消除分词与平滑差异带来的不可比。", "en": "Standardised BLEU and related translation metrics, removing incomparability from tokenisation and smoothing choices." },
+          "url": "https://github.com/mjpost/sacrebleu"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "GLUE",
+          "note": { "zh": "多任务自然语言理解基准，适合检验表示与微调流程的通用性。", "en": "A multi-task NLU benchmark for checking how general a representation or fine-tuning pipeline is." }
+        },
+        {
+          "name": "SQuAD 2.0",
+          "note": { "zh": "抽取式问答数据集，包含不可回答的问题，考查模型拒答能力。", "en": "An extractive question-answering dataset with unanswerable questions, testing whether a model knows when to abstain." }
+        },
+        {
+          "name": "WikiText-103",
+          "note": { "zh": "约 1 亿 token 的英文维基语料，语言建模困惑度的常用基准。", "en": "Roughly 100M tokens of English Wikipedia and a common language-modelling perplexity benchmark." }
+        },
+        {
+          "name": "MMLU",
+          "note": { "zh": "覆盖 57 个学科的多项选择知识评测集，用于衡量通用知识与推理。", "en": "A 57-subject multiple-choice knowledge benchmark for measuring general knowledge and reasoning." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "f1",
+          "label": { "zh": "F1 分数", "en": "F1 score" },
+          "direction": "higher",
+          "note": { "zh": "抽取式任务的主指标，需说明是否使用官方分词与归一化脚本。", "en": "The primary extractive-task metric; state whether the official tokenisation and normalisation scripts were used." }
+        },
+        {
+          "id": "exact_match",
+          "label": { "zh": "精确匹配率", "en": "Exact match" },
+          "direction": "higher",
+          "note": { "zh": "严格的字符串匹配指标，对格式与答案范围高度敏感。", "en": "A strict string-match metric that is highly sensitive to formatting and answer span." }
+        },
+        {
+          "id": "perplexity",
+          "label": { "zh": "困惑度", "en": "Perplexity" },
+          "direction": "lower",
+          "note": { "zh": "语言建模指标，只能在相同分词器与相同评测语料上横向比较。", "en": "A language-modelling metric, comparable only under the same tokeniser and the same evaluation corpus." }
+        },
+        {
+          "id": "throughput_tokens",
+          "label": { "zh": "生成吞吐（token/秒）", "en": "Generation throughput (tokens/s)" },
+          "direction": "higher",
+          "note": { "zh": "固定 batch 与输出长度下的解码吞吐，反映推理成本而非能力。", "en": "Decoding throughput at fixed batch size and output length, capturing inference cost rather than capability." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "method-correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.35,
+          "description": {
+            "zh": "训练目标、分词边界、标签对齐与解码约束在实现与定义上没有偏差，评测输入与训练输入的格式处理保持一致。",
+            "en": "Training objective, token boundaries, label alignment and decoding constraints match their definitions, and evaluation inputs are formatted exactly as in training."
+          }
+        },
+        {
+          "id": "experimental-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.25,
+          "description": {
+            "zh": "覆盖零样本、少样本与微调三种设定，使用多套提示模板与多个随机种子，并在等微调预算下与基线对比。",
+            "en": "Covers zero-shot, few-shot and fine-tuned settings across multiple prompt templates and seeds, compared with the baseline at equal fine-tuning budget."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.2,
+          "description": {
+            "zh": "提示模板、解码参数、模型版本与评测脚本全部固化，并公开可重算的预测文件。",
+            "en": "Prompt templates, decoding parameters, model versions and evaluation scripts are all pinned, with prediction files released for recomputation."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.1,
+          "description": {
+            "zh": "提升超过提示模板与种子带来的波动，并给出 bootstrap 置信区间或配对检验结果。",
+            "en": "The gain exceeds variance from prompt templates and seeds, supported by bootstrap confidence intervals or paired tests."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.1,
+          "description": {
+            "zh": "在数据构造、对齐目标、长上下文处理或评测方法上有可推广的新贡献。",
+            "en": "Makes a generalisable new contribution in data construction, alignment objectives, long-context handling or evaluation methodology."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "unit-tests",
+          "label": { "zh": "单元测试", "en": "Unit tests" },
+          "command": "python -m pytest -q",
+          "note": { "zh": "覆盖数据拼接、标签遮罩、指标计算与提示构造，防止评测代码自身出错。", "en": "Covers data packing, label masking, metric computation and prompt construction so the evaluation code itself is correct." }
+        },
+        {
+          "id": "stack-probe",
+          "label": { "zh": "依赖栈检查", "en": "Stack version probe" },
+          "command": "python -c \"import transformers, datasets; print(transformers.__version__, datasets.__version__)\"",
+          "note": { "zh": "确认模型与数据集库版本，避免因版本差异导致分词或模板行为变化。", "en": "Confirms model and dataset library versions, avoiding tokeniser or template behaviour shifts across versions." }
+        },
+        {
+          "id": "gpu-probe",
+          "label": { "zh": "GPU 环境探测", "en": "GPU environment probe" },
+          "command": "nvidia-smi",
+          "note": { "zh": "确认显存足以支撑目标上下文长度，避免长样本被静默截断。", "en": "Confirms memory suffices for the target context length, preventing silent truncation of long samples." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比三类基线：官方 checkpoint 在同一提示下的零样本/少样本结果、同尺寸从头训练模型、以及强提示基线（含思维链）。三者都需固定分词器、解码参数与提示预算，并说明是否使用了检索增强。",
+        "en": "Must compare against three baselines: the official checkpoint zero-shot and few-shot under the same prompts, a same-size model trained from scratch, and a strong prompting baseline including chain-of-thought. All three must fix the tokeniser, decoding parameters and prompt budget, and state whether retrieval augmentation was used."
+      },
+      "risks": [
+        { "zh": "预训练语料与评测集重叠，模型实际是在背诵而非推理。", "en": "Pretraining corpora overlap with the evaluation set, so the model is reciting rather than reasoning." },
+        { "zh": "结论对提示措辞高度敏感，换一个模板就翻转。", "en": "Conclusions hinge on prompt wording and flip under a different template." },
+        { "zh": "BLEU/ROUGE 与语义正确性脱节，指标好看但回答是错的。", "en": "BLEU/ROUGE detach from semantic correctness, producing good scores on wrong answers." },
+        { "zh": "只报单一随机种子与单一提示下的成绩，忽略评测方差。", "en": "Reporting a single seed and a single prompt while ignoring evaluation variance." }
+      ]
+    },
+    {
+      "id": "medical-ai",
+      "label": { "zh": "医学影像与计算医学", "en": "Medical imaging and computational medicine" },
+      "summary": {
+        "zh": "面向医学影像分析与临床决策支持的研究模板，以患者级数据划分、外部验证队列、病灶级标注质量与监管合规为第一约束。",
+        "en": "A research template for medical image analysis and clinical decision support, constrained first by patient-level splits, external validation cohorts, lesion-level annotation quality and regulatory compliance."
+      },
+      "keywords": ["医学影像", "医学图像", "外部验证", "临床队列", "Dice", "AI 医疗器械", "medical imaging", "clinical validation", "external validation", "SaMD"],
+      "roles": [
+        {
+          "id": "imaging",
+          "title": { "zh": "医学影像建模学家", "en": "Medical imaging modeller" },
+          "expertise": {
+            "zh": "擅长 CT/MR/X 光/病理影像的分割与检测建模，熟悉窗宽窗位、层厚与体素间距重采样、各向异性处理，以及病灶级与像素级标注的差异。",
+            "en": "Expert in segmentation and detection modelling for CT, MR, X-ray and pathology, including windowing, slice-thickness and voxel-spacing resampling, anisotropy handling, and the difference between lesion-level and pixel-level annotation."
+          },
+          "goal": {
+            "zh": "交付一个在病灶级与像素级指标上都不弱于临床基线、且对扫描协议变化稳健的模型。",
+            "en": "Deliver a model that matches or beats clinical baselines on both lesion-level and pixel-level metrics and holds up when scanning protocols change."
+          },
+          "role": {
+            "zh": "负责影像预处理、模型与损失设计、病灶级与体素级指标实现以及推理集成。",
+            "en": "Owns image pre-processing, model and loss design, lesion-level and voxel-level metric implementation, and inference ensembling."
+          }
+        },
+        {
+          "id": "clinical",
+          "title": { "zh": "临床验证科学家", "en": "Clinical validation scientist" },
+          "expertise": {
+            "zh": "擅长队列构建与入排标准设计、患者级数据划分、外部验证与亚组分析，以及医疗器械监管路径（SaMD、FDA 510(k)/De Novo、欧盟 MDR）和报告规范（TRIPOD+AI、STARD）。",
+            "en": "Expert in cohort construction and eligibility criteria, patient-level splitting, external validation and subgroup analysis, plus medical-device regulatory pathways (SaMD, FDA 510(k)/De Novo, EU MDR) and reporting standards (TRIPOD+AI, STARD)."
+          },
+          "goal": {
+            "zh": "让研究结论在独立医院或独立扫描仪上依然成立，并明确模型的适用人群与预期用途边界。",
+            "en": "Make conclusions hold on an independent hospital or scanner, and state the intended population and boundaries of the model's intended use."
+          },
+          "role": {
+            "zh": "负责队列设计、患者级划分审计、外部验证计划、亚组与校准分析，以及伦理审批与数据合规材料。",
+            "en": "Owns cohort design, patient-level split auditing, the external-validation plan, subgroup and calibration analysis, and ethics approval and data-compliance materials."
+          }
+        },
+        {
+          "id": "evaluation",
+          "title": { "zh": "统计与转化评估学家", "en": "Statistical and translational evaluator" },
+          "expertise": {
+            "zh": "擅长诊断试验统计：AUROC 与 AUPRC、敏感性与特异性、校准曲线与决策曲线分析、置信区间与多重比较校正，以及读者研究（reader study）设计。",
+            "en": "Expert in diagnostic-test statistics: AUROC and AUPRC, sensitivity and specificity, calibration and decision-curve analysis, confidence intervals and multiple-comparison correction, and reader-study design."
+          },
+          "goal": {
+            "zh": "给出一个能支撑临床决策的评估报告：不仅看判别力，还要看校准、阈值与净收益。",
+            "en": "Deliver an evaluation report that can support a clinical decision: not just discrimination, but calibration, thresholds and net benefit."
+          },
+          "role": {
+            "zh": "负责统计方案、阈值选择、不确定性量化与报告规范核对，并对任何患者级泄漏零容忍。",
+            "en": "Owns the statistical analysis plan, threshold selection, uncertainty quantification and reporting-standard compliance, with zero tolerance for patient-level leakage."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "MONAI",
+          "purpose": { "zh": "医学影像深度学习框架，提供医学专用变换、损失与评估指标。", "en": "A deep-learning framework for medical imaging with domain-specific transforms, losses and metrics." },
+          "url": "https://monai.io"
+        },
+        {
+          "name": "nnU-Net",
+          "purpose": { "zh": "自配置医学分割基线，是几乎所有分割方法必须对比的强参照。", "en": "A self-configuring medical segmentation baseline, and a strong reference nearly every segmentation method must beat." },
+          "url": "https://github.com/MIC-DKFZ/nnUNet"
+        },
+        {
+          "name": "SimpleITK",
+          "purpose": { "zh": "处理 DICOM/NIfTI 的几何、配准与重采样，保证空间一致性。", "en": "Handles DICOM/NIfTI geometry, registration and resampling to keep spatial consistency." },
+          "url": "https://simpleitk.org"
+        },
+        {
+          "name": "pydicom",
+          "purpose": { "zh": "读取 DICOM 元数据与像素数据，用于患者级划分与扫描协议审计。", "en": "Reads DICOM metadata and pixel data for patient-level splitting and protocol auditing." },
+          "url": "https://pydicom.github.io"
+        },
+        {
+          "name": "PyTorch",
+          "purpose": { "zh": "训练与推理底座，便于实现自定义三维网络与损失。", "en": "The training and inference substrate for custom 3D networks and losses." },
+          "url": "https://pytorch.org"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "MIMIC-CXR",
+          "note": { "zh": "大规模胸部 X 光影像与放射报告数据集，需通过 PhysioNet 认证访问。", "en": "A large chest X-ray and radiology-report dataset, available via credentialed PhysioNet access." }
+        },
+        {
+          "name": "CheXpert",
+          "note": { "zh": "胸部 X 光多标签分类数据集，标注含不确定项，适合检验标签处理策略。", "en": "A multi-label chest X-ray dataset with uncertain labels, useful for testing label-handling strategies." }
+        },
+        {
+          "name": "BraTS",
+          "note": { "zh": "多模态脑肿瘤 MRI 分割挑战数据集，提供体素级标注与官方评估。", "en": "The multimodal brain-tumour MRI segmentation challenge with voxel-level labels and official evaluation." }
+        },
+        {
+          "name": "ISIC Archive",
+          "note": { "zh": "皮肤镜图像档案，含病灶级诊断标注，常用于外部验证研究。", "en": "A dermoscopy image archive with lesion-level diagnostic labels, often used in external-validation studies." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "auroc",
+          "label": { "zh": "AUROC", "en": "AUROC" },
+          "direction": "higher",
+          "note": { "zh": "判别力主指标，须按患者级给出置信区间，并在外部队列上单独报告。", "en": "The primary discrimination metric, reported with patient-level confidence intervals and separately on external cohorts." }
+        },
+        {
+          "id": "dice",
+          "label": { "zh": "Dice 相似系数", "en": "Dice similarity coefficient" },
+          "direction": "higher",
+          "note": { "zh": "分割重叠度，需同时报告每例分布与失败例数量，避免被大病灶主导。", "en": "Segmentation overlap; report the per-case distribution and the number of failures so large lesions do not dominate." }
+        },
+        {
+          "id": "sensitivity",
+          "label": { "zh": "敏感性", "en": "Sensitivity" },
+          "direction": "higher",
+          "note": { "zh": "在固定阈值下对阳性病例的检出率，临床意义通常高于总体准确率。", "en": "Detection rate on positive cases at a fixed threshold; clinically more meaningful than overall accuracy." }
+        },
+        {
+          "id": "specificity",
+          "label": { "zh": "特异性", "en": "Specificity" },
+          "direction": "higher",
+          "note": { "zh": "与敏感性成对报告，单独报告任一项都会掩盖阈值取舍。", "en": "Must be reported as a pair with sensitivity; reporting either alone hides the threshold trade-off." }
+        },
+        {
+          "id": "hd95",
+          "label": { "zh": "HD95（毫米）", "en": "HD95 (mm)" },
+          "direction": "lower",
+          "note": { "zh": "95 百分位 Hausdorff 距离，暴露边界误差与大块漏分割。", "en": "The 95th-percentile Hausdorff distance, exposing boundary error and large missed regions." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "method-correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.25,
+          "description": {
+            "zh": "预处理（重采样、窗宽窗位、归一化）与训练/推理保持一致，损失函数适配类别极不平衡，指标实现与官方脚本一致。",
+            "en": "Pre-processing (resampling, windowing, normalisation) is consistent between training and inference, the loss suits extreme class imbalance, and metrics match the official scripts."
+          }
+        },
+        {
+          "id": "experimental-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.2,
+          "description": {
+            "zh": "包含患者级划分、至少一个外部验证队列、亚组分析（年龄、性别、设备、扫描协议）与失败案例分析。",
+            "en": "Includes patient-level splits, at least one external validation cohort, subgroup analysis (age, sex, device, protocol) and failure-case analysis."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.2,
+          "description": {
+            "zh": "数据访问路径、去标识化流程、训练配置与随机种子可复现；在不共享原始数据的前提下提供可重算的推理与评估脚本。",
+            "en": "Data-access paths, de-identification steps, training configs and seeds are reproducible, with inference and evaluation scripts that let others recompute results without sharing raw data."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.2,
+          "description": {
+            "zh": "主结果在外部队列上不出现临床意义上的性能崩塌，并报告校准、阈值选择与置信区间，而非只报最优 AUROC。",
+            "en": "The main result does not clinically collapse on external cohorts, and reports calibration, threshold choice and confidence intervals rather than only the best AUROC."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.15,
+          "description": {
+            "zh": "在病灶表征、弱监督利用、跨中心泛化或人机协作流程上有可推广的新贡献，而不只是把通用网络搬进医学数据。",
+            "en": "Makes a generalisable contribution in lesion representation, weak supervision, cross-site generalisation or human-AI workflow, not just a generic network applied to medical data."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "unit-tests",
+          "label": { "zh": "单元测试", "en": "Unit tests" },
+          "command": "python -m pytest -q",
+          "note": { "zh": "覆盖 DICOM 解析、几何重采样与指标实现，这些环节出错会系统性污染结论。", "en": "Covers DICOM parsing, geometric resampling and metric implementations, whose errors systematically contaminate conclusions." }
+        },
+        {
+          "id": "monai-probe",
+          "label": { "zh": "医学影像栈检查", "en": "Medical imaging stack probe" },
+          "command": "python -c \"import monai; print(monai.__version__)\"",
+          "note": { "zh": "确认 MONAI 版本，避免变换与指标 API 变更导致结果不可比。", "en": "Confirms the MONAI version so transform and metric API changes do not make results incomparable." }
+        },
+        {
+          "id": "imaging-io-probe",
+          "label": { "zh": "影像读写可用性", "en": "Imaging I/O availability" },
+          "command": "python -c \"import pydicom, SimpleITK; print(pydicom.__version__, SimpleITK.__version__)\"",
+          "note": { "zh": "确认 DICOM 与 NIfTI 读写可用，并记录版本以支撑复现声明。", "en": "Confirms DICOM and NIfTI I/O availability and records versions to back the reproducibility claim." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比三类基线：nnU-Net 或同任务公开挑战赛冠军方案、院内现有临床流程或年资医师独立阅片结果，以及至少一个在外部医院队列上的公开 checkpoint。所有对比需统一预处理与评估协议，并报告不确定性。",
+        "en": "Must compare against three baselines: nnU-Net or the winning entry of the matching public challenge, the existing in-house clinical workflow or an independent expert read, and at least one public checkpoint on an external hospital cohort. All comparisons use identical pre-processing and evaluation protocols and report uncertainty."
+      },
+      "risks": [
+        { "zh": "同一患者的不同检查同时出现在训练集与测试集，造成严重的患者级数据泄漏。", "en": "Different scans from the same patient land in both training and test sets, causing severe patient-level leakage." },
+        { "zh": "只在单中心内部验证，性能在外部医院或不同扫描仪上大幅崩塌。", "en": "Validating only within a single centre, so performance collapses at another hospital or on another scanner." },
+        { "zh": "忽略类别不平衡与概率校准，阈值迁移到新人群后敏感性与特异性同时恶化。", "en": "Ignoring class imbalance and probability calibration, so sensitivity and specificity both degrade once the threshold moves to a new population." },
+        { "zh": "未完成伦理审批、去标识化与数据使用协议，结果无法发表也无法合规部署。", "en": "Ethics approval, de-identification and data-use agreements are incomplete, making the result neither publishable nor deployable." }
+      ]
+    },
+    {
+      "id": "autonomous-driving",
+      "label": { "zh": "自动驾驶", "en": "Autonomous driving" },
+      "summary": {
+        "zh": "面向感知、预测、规划与安全验证的研究模板，以长尾场景覆盖、仿真闭环、失效可测量与预期功能安全（SOTIF）为核心约束。",
+        "en": "A research template for perception, prediction, planning and safety validation, constrained by long-tail scenario coverage, closed-loop simulation, measurable failure modes and safety of the intended functionality (SOTIF)."
+      },
+      "keywords": ["自动驾驶", "自主驾驶", "感知", "预测规划", "长尾场景", "仿真闭环", "SOTIF", "autonomous driving", "self-driving", "nuScenes", "closed-loop"],
+      "roles": [
+        {
+          "id": "perception",
+          "title": { "zh": "感知与传感器融合专家", "en": "Perception and sensor-fusion expert" },
+          "expertise": {
+            "zh": "擅长相机、激光雷达与毫米波雷达的时空融合、BEV 表征、3D 检测与跟踪、在线标定与时间同步误差分析，以及雨天、逆光、夜间等退化条件下的鲁棒性。",
+            "en": "Expert in spatio-temporal fusion of camera, LiDAR and radar, BEV representations, 3D detection and tracking, online calibration and time-synchronisation error, and robustness under rain, glare and night."
+          },
+          "goal": {
+            "zh": "给出一个多传感器方案，并在退化传感器输入下量化性能衰减，而不是只在晴好天气的验证集上报峰值。",
+            "en": "Deliver a multi-sensor design and quantify its degradation under degraded sensor inputs, rather than reporting peak numbers on fair-weather validation sets only."
+          },
+          "role": {
+            "zh": "负责多模态融合架构、标定与同步处理、3D 检测与跟踪实现，以及退化条件下的鲁棒性测试。",
+            "en": "Owns multimodal fusion architecture, calibration and synchronisation handling, 3D detection and tracking implementation, and robustness testing under degraded conditions."
+          }
+        },
+        {
+          "id": "planning",
+          "title": { "zh": "预测与规划专家", "en": "Prediction and planning expert" },
+          "expertise": {
+            "zh": "擅长轨迹预测、行为建模、优化式与学习式规划、安全冗余与降级策略、MPC 与可达集分析，以及仿真闭环中的交互式交通流构建。",
+            "en": "Expert in trajectory prediction and behaviour modelling, optimisation-based and learned planning, safety redundancy and fallback strategies, MPC and reachable-set analysis, and interactive traffic-flow construction for closed-loop simulation."
+          },
+          "goal": {
+            "zh": "让规划器在长尾交互场景中依然可解释、可验证，并明确每一条安全冗余的触发条件。",
+            "en": "Keep the planner interpretable and verifiable in long-tail interactive scenarios, with explicit trigger conditions for every safety redundancy."
+          },
+          "role": {
+            "zh": "负责预测与规划算法、安全约束设计、场景回放与闭环仿真实验。",
+            "en": "Owns prediction and planning algorithms, safety-constraint design, scenario replay and closed-loop simulation experiments."
+          }
+        },
+        {
+          "id": "safety-evaluation",
+          "title": { "zh": "安全评估与验证专家", "en": "Safety evaluation and validation expert" },
+          "expertise": {
+            "zh": "擅长 ODD 定义、场景库分层与覆盖率度量、SIL/HIL 测试、仿真到实车的相关性分析、失效模式与影响分析（FMEA），以及 ISO 26262 与 ISO 21448（SOTIF）的论证逻辑。",
+            "en": "Expert in ODD definition, scenario-library stratification and coverage metrics, SIL/HIL testing, sim-to-real correlation analysis, FMEA, and the argumentation logic of ISO 26262 and ISO 21448 (SOTIF)."
+          },
+          "goal": {
+            "zh": "把安全主张拆成可测量的指标与证据，指出哪些残余风险尚未被覆盖。",
+            "en": "Break safety claims into measurable metrics and evidence, and state which residual risks remain uncovered."
+          },
+          "role": {
+            "zh": "负责 ODD 与场景库、评估协议、安全指标定义、危险分析与验证报告。",
+            "en": "Owns the ODD and scenario library, evaluation protocols, safety-metric definitions, hazard analysis and the validation report."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "nuScenes devkit",
+          "purpose": { "zh": "nuScenes 数据读取、标注解析与官方检测/跟踪评估。", "en": "nuScenes data loading, annotation parsing and official detection/tracking evaluation." },
+          "url": "https://github.com/nutonomy/nuscenes-devkit"
+        },
+        {
+          "name": "CARLA",
+          "purpose": { "zh": "开源自动驾驶仿真器，支持传感器建模、场景编排与闭环测试。", "en": "An open-source driving simulator with sensor modelling, scenario scripting and closed-loop testing." },
+          "url": "https://carla.org"
+        },
+        {
+          "name": "ROS 2",
+          "purpose": { "zh": "车载软件中间件标准，用于模块集成、时间同步与回放。", "en": "The de-facto automotive middleware for module integration, time synchronisation and replay." },
+          "url": "https://docs.ros.org"
+        },
+        {
+          "name": "PyTorch",
+          "purpose": { "zh": "感知与预测模型的训练框架，配合同步数据加载做多传感器训练。", "en": "Training framework for perception and prediction models, paired with synchronised loaders for multi-sensor training." },
+          "url": "https://pytorch.org"
+        },
+        {
+          "name": "Waymo Open Dataset",
+          "purpose": { "zh": "大规模自动驾驶数据集与官方工具链，提供检测、跟踪与预测基准。", "en": "A large-scale driving dataset and official toolchain with detection, tracking and prediction benchmarks." },
+          "url": "https://waymo.com/open"
+        },
+        {
+          "name": "SUMO",
+          "purpose": { "zh": "交通流仿真，用于构建交互式长尾场景与大规模路网实验。", "en": "Traffic-flow simulation for interactive long-tail scenarios and large road-network experiments." },
+          "url": "https://eclipse.dev/sumo"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "nuScenes",
+          "note": { "zh": "含相机、激光雷达与雷达的多模态城市驾驶数据集，带 3D 框与轨迹标注。", "en": "A multimodal urban-driving dataset with cameras, LiDAR and radar, plus 3D boxes and trajectory annotations." }
+        },
+        {
+          "name": "Waymo Open Dataset",
+          "note": { "zh": "大规模高质量激光雷达与相机数据，含检测、跟踪与运动预测赛道。", "en": "Large, high-quality LiDAR and camera data with detection, tracking and motion-prediction tracks." }
+        },
+        {
+          "name": "KITTI",
+          "note": { "zh": "经典自动驾驶基准，覆盖立体视觉、光流、3D 检测与里程计任务。", "en": "The classic driving benchmark covering stereo, optical flow, 3D detection and odometry." }
+        },
+        {
+          "name": "Argoverse 2",
+          "note": { "zh": "含高精地图与多智能体轨迹的城市数据集，常用于预测与规划研究。", "en": "An urban dataset with HD maps and multi-agent trajectories, widely used in prediction and planning research." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "collision_rate",
+          "label": { "zh": "碰撞率（次/千公里）", "en": "Collision rate (per 1,000 km)" },
+          "direction": "lower",
+          "note": { "zh": "闭环仿真的首要安全指标，须同时说明碰撞类型与责任划分口径。", "en": "The primary safety metric in closed-loop simulation; state collision types and how responsibility is attributed." }
+        },
+        {
+          "id": "min_ade",
+          "label": { "zh": "minADE", "en": "minADE" },
+          "direction": "lower",
+          "note": { "zh": "多模态轨迹预测的最小平均位移误差，需报告模态数 K。", "en": "Minimum average displacement error for multimodal prediction; report the number of modes K." }
+        },
+        {
+          "id": "min_fde",
+          "label": { "zh": "minFDE", "en": "minFDE" },
+          "direction": "lower",
+          "note": { "zh": "终点位移误差，暴露长时域预测的漂移。", "en": "Final displacement error, exposing drift in long-horizon prediction." }
+        },
+        {
+          "id": "map",
+          "label": { "zh": "mAP（3D 检测）", "en": "mAP (3D detection)" },
+          "direction": "higher",
+          "note": { "zh": "按官方中心距离阈值计算，并分距离段报告，避免远距目标被平均掉。", "en": "Computed at official centre-distance thresholds and reported per range bucket so distant objects do not vanish in the average." }
+        },
+        {
+          "id": "off_road_rate",
+          "label": { "zh": "驶出道路率", "en": "Off-road rate" },
+          "direction": "lower",
+          "note": { "zh": "闭环指标，反映规划器对可行驶区域约束的违反程度。", "en": "A closed-loop metric capturing how often the planner violates drivable-area constraints." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "method-correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.3,
+          "description": {
+            "zh": "坐标与时间戳约定、传感器标定、运动学自行车模型与安全约束在实现上自洽，预测与规划之间不存在信息泄漏。",
+            "en": "Coordinate and timestamp conventions, sensor calibration, the kinematic bicycle model and safety constraints are internally consistent, with no information leakage between prediction and planning."
+          }
+        },
+        {
+          "id": "experimental-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.25,
+          "description": {
+            "zh": "同时在公开数据集与自建长尾场景库上评估，包含闭环仿真、按场景类型分层结果与失效案例复盘。",
+            "en": "Evaluated on both public datasets and a self-built long-tail scenario library, including closed-loop simulation, per-scenario-type breakdowns and failure post-mortems."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.2,
+          "description": {
+            "zh": "场景配置、随机种子、仿真器版本与传感器参数可复现，提供一键回放脚本，第三方能重跑同一场景集。",
+            "en": "Scenario configs, seeds, simulator version and sensor parameters are reproducible, with a one-command replay script so a third party can rerun the same scenario set."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.15,
+          "description": {
+            "zh": "安全与性能提升在多次运行与多个场景切片上稳定，且不出现以舒适性或其他指标换来的隐性退化。",
+            "en": "Safety and performance gains are stable across runs and scenario slices, without hidden regressions traded against comfort or other metrics."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.1,
+          "description": {
+            "zh": "在融合表征、交互预测、安全约束或场景生成方法上有可推广的新思路，并能说明其安全论证价值。",
+            "en": "Offers a generalisable new idea in fusion representation, interaction prediction, safety constraints or scenario generation, and explains its value to the safety argument."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "unit-tests",
+          "label": { "zh": "单元测试", "en": "Unit tests" },
+          "command": "python -m pytest -q",
+          "note": { "zh": "覆盖坐标变换、时间同步、场景解析与指标实现，防止评估口径出错。", "en": "Covers coordinate transforms, time synchronisation, scenario parsing and metric implementations so evaluation semantics stay correct." }
+        },
+        {
+          "id": "nuscenes-api-probe",
+          "label": { "zh": "数据集 API 检查", "en": "Dataset API probe" },
+          "command": "python -c \"from nuscenes.nuscenes import NuScenes; print('NuScenes API ok')\"",
+          "note": { "zh": "确认 devkit 可导入，避免数据加载路径错误被误判为模型问题。", "en": "Confirms the devkit imports, so a data-loading path error is not mistaken for a model problem." }
+        },
+        {
+          "id": "gpu-probe",
+          "label": { "zh": "GPU 环境探测", "en": "GPU environment probe" },
+          "command": "nvidia-smi",
+          "note": { "zh": "确认显存与驱动满足多传感器模型训练与仿真渲染需求。", "en": "Confirms memory and drivers meet the needs of multi-sensor training and simulation rendering." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比三类基线：nuScenes 与 Waymo 官方检测/预测 baselines（如 CenterPoint、CBGS 与运动预测基线）、日志回放（log replay）与规则式规划器、以及同一 ODD 下的人工驾驶统计基线。所有对比需在同一场景集、同一传感器配置与同一评估脚本下完成。",
+        "en": "Must compare against three baselines: official nuScenes and Waymo detection/prediction baselines (for example CenterPoint, CBGS and the motion-prediction baselines), log replay and a rule-based planner, and human-driving statistics within the same ODD. All comparisons use the same scenario set, sensor configuration and evaluation script."
+      },
+      "risks": [
+        { "zh": "只在仿真中验证且未量化仿真到实车的相关性，闭环结论无法支撑实车安全。", "en": "Validating only in simulation without quantifying sim-to-real correlation, so closed-loop conclusions cannot support real-vehicle safety." },
+        { "zh": "长尾场景覆盖不足：测试集里几乎没有无保护左转、施工区与异形障碍物。", "en": "Insufficient long-tail coverage: the test set barely contains unprotected left turns, work zones or unusual obstacles." },
+        { "zh": "忽视传感器标定漂移与时间同步误差，融合模型在实车上精度骤降。", "en": "Ignoring calibration drift and timestamp misalignment, so fused-model accuracy drops sharply on the real vehicle." },
+        { "zh": "缺少安全冗余与降级策略，一旦主模块失效就直接进入危险状态。", "en": "Missing safety redundancy and fallback strategies, so a primary-module failure leads straight to a hazardous state." }
+      ]
+    },
+    {
+      "id": "robotics",
+      "label": { "zh": "机器人与具身智能", "en": "Robotics and embodied intelligence" },
+      "summary": {
+        "zh": "面向机器人控制、操作与具身学习的研究模板，强调仿真到实物的迁移、试验协议的可重复性以及硬件安全边界。",
+        "en": "A research template for robot control, manipulation and embodied learning, emphasising sim-to-real transfer, reproducible trial protocols and hardware safety boundaries."
+      },
+      "keywords": ["机器人", "具身智能", "运动规划", "强化学习", "模仿学习", "sim2real", "robotics", "manipulation", "domain randomisation", "embodied"],
+      "roles": [
+        {
+          "id": "control",
+          "title": { "zh": "控制与运动规划专家", "en": "Control and motion-planning expert" },
+          "expertise": {
+            "zh": "擅长模型预测控制、全身控制、接触动力学与摩擦建模、状态估计、轨迹优化与安全约束（关节限位、力矩上限、碰撞距离）。",
+            "en": "Expert in model-predictive and whole-body control, contact dynamics and friction modelling, state estimation, trajectory optimisation and safety constraints such as joint limits, torque bounds and collision margins."
+          },
+          "goal": {
+            "zh": "给出一个在真实硬件上稳定可执行、且对建模误差具有鲁棒性的控制方案。",
+            "en": "Deliver a control scheme that executes reliably on real hardware and is robust to modelling error."
+          },
+          "role": {
+            "zh": "负责控制器设计、状态估计、安全约束与硬件时序实现，并对实机行为负责。",
+            "en": "Owns controller design, state estimation, safety constraints and real-time implementation, and is accountable for on-hardware behaviour."
+          }
+        },
+        {
+          "id": "embodied-learning",
+          "title": { "zh": "具身学习研究员", "en": "Embodied learning researcher" },
+          "expertise": {
+            "zh": "擅长模仿学习与强化学习、示教数据采集与回放、域随机化与系统辨识、灵巧操作与长时序任务分解，以及对策略失效模式的诊断。",
+            "en": "Expert in imitation and reinforcement learning, demonstration collection and replay, domain randomisation and system identification, dexterous manipulation and long-horizon task decomposition, and diagnosing policy failure modes."
+          },
+          "goal": {
+            "zh": "提出一个样本效率可接受、且能泛化到未见物体与位姿的策略，并量化仿真与实物之间的性能差。",
+            "en": "Propose a policy with acceptable sample efficiency that generalises to unseen objects and poses, and quantify the performance gap between simulation and reality."
+          },
+          "role": {
+            "zh": "负责策略与训练流程、数据采集协议、域随机化设置以及迁移实验设计。",
+            "en": "Owns the policy and training pipeline, data-collection protocol, domain-randomisation settings and transfer-experiment design."
+          }
+        },
+        {
+          "id": "evaluation",
+          "title": { "zh": "实物与仿真评估专家", "en": "Real-world and simulation evaluator" },
+          "expertise": {
+            "zh": "擅长机器人试验设计：初始位姿分布采样、每条件试验次数、成功率置信区间、硬件在环与安全停机检查，以及跨场景可重复性。",
+            "en": "Expert in robot experiment design: initial-pose distribution sampling, trials per condition, confidence intervals on success rates, hardware-in-the-loop and safe-stop checks, and cross-scenario repeatability."
+          },
+          "goal": {
+            "zh": "给出一个试验次数足够、统计口径诚实、且包含失败模式的评估报告。",
+            "en": "Deliver an evaluation report with enough trials, honest statistics and explicit failure modes."
+          },
+          "role": {
+            "zh": "负责评估协议、试验执行与记录、统计分析和可重复性报告，并有权中止不安全的试验。",
+            "en": "Owns the evaluation protocol, trial execution and logging, statistical analysis and the reproducibility report, and may halt unsafe trials."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "ROS 2",
+          "purpose": { "zh": "机器人软件中间件，用于模块集成、实时通信与实验回放。", "en": "Robot middleware for module integration, real-time communication and experiment replay." },
+          "url": "https://docs.ros.org"
+        },
+        {
+          "name": "MuJoCo",
+          "purpose": { "zh": "高保真接触动力学仿真器，适合操作与全身控制的策略训练。", "en": "A high-fidelity contact-dynamics simulator suited to policy training for manipulation and whole-body control." },
+          "url": "https://mujoco.org"
+        },
+        {
+          "name": "Isaac Lab",
+          "purpose": { "zh": "基于 GPU 的机器人学习框架，支持大规模并行环境与域随机化。", "en": "A GPU-based robot-learning framework supporting massively parallel environments and domain randomisation." },
+          "url": "https://isaac-sim.github.io/IsaacLab/"
+        },
+        {
+          "name": "Gymnasium",
+          "purpose": { "zh": "强化学习环境标准接口，保证训练与评估环境可替换、可复现。", "en": "The standard RL environment interface, keeping training and evaluation environments swappable and reproducible." },
+          "url": "https://gymnasium.farama.org"
+        },
+        {
+          "name": "MoveIt",
+          "purpose": { "zh": "机械臂运动规划与碰撞检查，作为学习式策略的经典对照基线。", "en": "Arm motion planning and collision checking, and the classic baseline against learned policies." },
+          "url": "https://moveit.ai"
+        },
+        {
+          "name": "PyBullet",
+          "purpose": { "zh": "轻量物理仿真后端，用于快速回归测试与基线复现。", "en": "A lightweight physics backend for fast regression tests and baseline reproduction." },
+          "url": "https://pybullet.org"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "Open X-Embodiment",
+          "note": { "zh": "跨机构、跨机器人平台的真实操作数据集集合，适合检验跨本体泛化。", "en": "A cross-institution, cross-platform collection of real manipulation data, suited to testing cross-embodiment generalisation." }
+        },
+        {
+          "name": "D4RL",
+          "note": { "zh": "离线强化学习基准套件，提供多种控制任务与固定数据集划分。", "en": "An offline-RL benchmark suite with a range of control tasks and fixed dataset splits." }
+        },
+        {
+          "name": "LIBERO",
+          "note": { "zh": "面向终身学习的机器人操作基准，用于评估知识迁移与遗忘。", "en": "A robot-manipulation benchmark for lifelong learning, evaluating knowledge transfer and forgetting." }
+        },
+        {
+          "name": "RLBench",
+          "note": { "zh": "大量操作任务的仿真基准，提供稠密示教与标准化评估脚本。", "en": "A simulation benchmark with many manipulation tasks, dense demonstrations and standardised evaluation scripts." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "success_rate",
+          "label": { "zh": "任务成功率", "en": "Task success rate" },
+          "direction": "higher",
+          "note": { "zh": "主指标，必须报告每条件的试验次数与二项分布置信区间。", "en": "The primary metric; report trials per condition and binomial confidence intervals." }
+        },
+        {
+          "id": "episode_return",
+          "label": { "zh": "回合回报", "en": "Episode return" },
+          "direction": "higher",
+          "note": { "zh": "密集奖励设定下的辅助指标，需说明奖励设计，避免奖励劫持。", "en": "A secondary metric under dense rewards; state the reward design to avoid reward hacking." }
+        },
+        {
+          "id": "collision_free_rate",
+          "label": { "zh": "无碰撞完成率", "en": "Collision-free completion rate" },
+          "direction": "higher",
+          "note": { "zh": "安全相关指标，需区分轻碰与造成损伤的碰撞。", "en": "A safety metric that must separate incidental contact from damaging collisions." }
+        },
+        {
+          "id": "sim_to_real_gap",
+          "label": { "zh": "仿真到实物性能落差", "en": "Sim-to-real performance gap" },
+          "direction": "lower",
+          "note": { "zh": "同一策略在仿真与实物上的成功率之差，是具身学习最诚实的迁移度量。", "en": "The success-rate difference between simulation and reality for the same policy, the most honest transfer measure in embodied learning." }
+        },
+        {
+          "id": "completion_time_s",
+          "label": { "zh": "任务完成时间（秒）", "en": "Task completion time (s)" },
+          "direction": "lower",
+          "note": { "zh": "在成功率相近时区分效率，需剔除超时与人工干预的回合。", "en": "Distinguishes efficiency among comparable success rates; exclude timed-out and human-intervened episodes." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "method-correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.25,
+          "description": {
+            "zh": "运动学与动力学约定、坐标系变换、控制器时序与安全约束在实现上正确，仿真环境与实物环境的接口语义一致。",
+            "en": "Kinematic and dynamic conventions, frame transforms, controller timing and safety constraints are implemented correctly, and the sim and real interfaces share consistent semantics."
+          }
+        },
+        {
+          "id": "experimental-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.25,
+          "description": {
+            "zh": "每条件至少数十次试验，覆盖多种初始位姿与未见物体，同时报告仿真与实物结果及两者的落差。",
+            "en": "At least tens of trials per condition covering varied initial poses and unseen objects, with sim and real results and the gap between them reported together."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.25,
+          "description": {
+            "zh": "环境版本、物理参数、初始位姿采样种子与硬件配置全部记录，提供可复现的仿真实验脚本与实机操作清单。",
+            "en": "Environment versions, physics parameters, pose-sampling seeds and hardware configuration are all recorded, with reproducible simulation scripts and a real-robot operating checklist."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.125,
+          "description": {
+            "zh": "成功率差异通过配对试验或二项检验确认，且在多个场景与多种物体上方向一致。",
+            "en": "Success-rate differences are confirmed by paired trials or binomial tests and point the same way across scenarios and objects."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.125,
+          "description": {
+            "zh": "在策略结构、示教利用、域随机化或安全约束上有可迁移的新方法，而不是只换一个仿真器或任务重跑。",
+            "en": "Offers a transferable new method in policy structure, demonstration use, domain randomisation or safety constraints, rather than a simulator swap or task rerun."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "unit-tests",
+          "label": { "zh": "单元测试", "en": "Unit tests" },
+          "command": "python -m pytest -q",
+          "note": { "zh": "覆盖运动学正逆解、坐标系变换、奖励与终止条件，避免策略在错误环境中被训练。", "en": "Covers forward/inverse kinematics, frame transforms, rewards and termination, so policies are not trained in a broken environment." }
+        },
+        {
+          "id": "simulator-probe",
+          "label": { "zh": "仿真器可用性", "en": "Simulator availability" },
+          "command": "python -c \"import gymnasium, mujoco; print(gymnasium.__version__, mujoco.__version__)\"",
+          "note": { "zh": "确认仿真器与 RL 接口可用并记录版本，保证环境动力学可复现。", "en": "Confirms the simulator and RL interface work and records versions so environment dynamics are reproducible." }
+        },
+        {
+          "id": "gpu-probe",
+          "label": { "zh": "GPU 环境探测", "en": "GPU environment probe" },
+          "command": "nvidia-smi",
+          "note": { "zh": "确认并行仿真所需的显存与驱动，避免环境数量被静默削减。", "en": "Confirms memory and drivers for parallel simulation, preventing silent cuts to the number of environments." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比四类基线：任务专用脚本策略或规则控制器、人类示教回放、MoveIt 等经典规划方法、以及公开的模仿学习/强化学习实现（如 ACT、Diffusion Policy）。所有对比需在同一初始位姿分布、同一试验次数与同一评估脚本下进行。",
+        "en": "Must compare against four baselines: a task-specific scripted or rule-based controller, human-demonstration replay, a classical planner such as MoveIt, and public imitation/RL implementations (for example ACT or Diffusion Policy). All comparisons use the same initial-pose distribution, the same number of trials and the same evaluation script."
+      },
+      "risks": [
+        { "zh": "实物试验样本量过小，成功率差异其实是抽样噪声。", "en": "Too few real-world trials, so success-rate differences are sampling noise." },
+        { "zh": "只在单一初始位姿与固定光照下演示成功，泛化性被高估。", "en": "Success demonstrated only from one initial pose and fixed lighting, overstating generalisation." },
+        { "zh": "过度域随机化让策略变得保守，在真实环境中动作迟缓或干脆不动。", "en": "Excessive domain randomisation makes the policy timid, producing sluggish or frozen behaviour in reality." },
+        { "zh": "未记录安全停机与人工接管次数，把干预后的成功算作自主成功。", "en": "Not logging safe stops and human takeovers, counting post-intervention successes as autonomous ones." }
+      ]
+    },
+    {
+      "id": "systems",
+      "label": { "zh": "系统与软件工程", "en": "Systems and software engineering" },
+      "summary": {
+        "zh": "面向操作系统、分布式系统、编译与性能工程的研究模板，以负载代表性、尾延迟、故障行为与实验环境隔离为第一原则。",
+        "en": "A research template for operating systems, distributed systems, compilers and performance engineering, grounded in representative workloads, tail latency, failure behaviour and isolated experiment environments."
+      },
+      "keywords": ["操作系统", "分布式系统", "编译器", "尾延迟", "故障注入", "eBPF", "operating system", "distributed systems", "compiler", "tail latency", "benchmarking"],
+      "roles": [
+        {
+          "id": "performance",
+          "title": { "zh": "性能工程专家", "en": "Performance engineering expert" },
+          "expertise": {
+            "zh": "擅长 profiling 与追踪（perf、eBPF）、缓存与 NUMA 效应、尾延迟分解、可扩展性建模（Amdahl 与 USL），以及内核与用户态之间的开销归因。",
+            "en": "Expert in profiling and tracing (perf, eBPF), cache and NUMA effects, tail-latency decomposition, scalability modelling (Amdahl and the universal scalability law), and attributing cost across the kernel/user boundary."
+          },
+          "goal": {
+            "zh": "把性能提升归因到具体机制（缓存命中、系统调用次数、锁竞争），而不是只报一个更快的数字。",
+            "en": "Attribute a speed-up to a concrete mechanism (cache hits, syscall counts, lock contention) rather than just reporting a bigger number."
+          },
+          "role": {
+            "zh": "负责性能剖析、瓶颈定位、优化实现与可扩展性测量。",
+            "en": "Owns profiling, bottleneck localisation, optimisation implementation and scalability measurement."
+          }
+        },
+        {
+          "id": "distributed",
+          "title": { "zh": "分布式系统专家", "en": "Distributed systems expert" },
+          "expertise": {
+            "zh": "擅长一致性协议（Raft、Paxos）、复制与分区策略、故障注入与混沌工程、线性化检查，以及跨节点尾延迟与时钟偏差问题。",
+            "en": "Expert in consensus protocols (Raft, Paxos), replication and partitioning, fault injection and chaos engineering, linearisability checking, and cross-node tail latency and clock skew."
+          },
+          "goal": {
+            "zh": "在副本数、持久化与故障强度都对齐的条件下证明系统更快或更强，并明确故障恢复语义。",
+            "en": "Prove the system is faster or stronger under matched replica counts, durability settings and fault intensity, with explicit failure-recovery semantics."
+          },
+          "role": {
+            "zh": "负责协议与复制设计、故障模型、恢复路径与分布式正确性测试。",
+            "en": "Owns protocol and replication design, the failure model, recovery paths and distributed correctness testing."
+          }
+        },
+        {
+          "id": "evaluation",
+          "title": { "zh": "系统评测专家", "en": "Systems evaluation expert" },
+          "expertise": {
+            "zh": "擅长负载代表性与基准选型、实验环境隔离（CPU 频率、NUMA、噪声邻居）、统计方法（分位数、自助法）与实验可复现性文档。",
+            "en": "Expert in workload representativeness and benchmark selection, environmental isolation (CPU frequency, NUMA, noisy neighbours), statistical methods (quantiles, bootstrapping) and reproducible experiment documentation."
+          },
+          "goal": {
+            "zh": "让实验结论经得起复测：同一命令、同一配置在另一台机器上能得到同方向的结论。",
+            "en": "Make conclusions survive re-measurement: the same command and configuration should yield the same direction of result on another machine."
+          },
+          "role": {
+            "zh": "负责负载与基准选择、实验脚本、统计分析与工件归档，并否决单次测量得出的结论。",
+            "en": "Owns workload and benchmark selection, experiment scripts, statistical analysis and artefact archiving, and rejects conclusions drawn from a single measurement."
+          }
+        }
+      ],
+      "toolchain": [
+        {
+          "name": "Linux perf",
+          "purpose": { "zh": "硬件性能计数器与采样剖析，用于定位热点、缓存失效与分支预测失败。", "en": "Hardware performance counters and sampling profilers for hot spots, cache misses and branch mispredictions." },
+          "url": "https://perf.wiki.kernel.org/index.php/Main_Page"
+        },
+        {
+          "name": "eBPF / BCC",
+          "purpose": { "zh": "内核态动态追踪，测量系统调用、调度与 I/O 路径的真实开销。", "en": "Kernel-level dynamic tracing to measure the real cost of syscalls, scheduling and I/O paths." },
+          "url": "https://github.com/iovisor/bcc"
+        },
+        {
+          "name": "CMake",
+          "purpose": { "zh": "跨平台构建系统，保证编译选项与优化等级在实验间一致。", "en": "A cross-platform build system that keeps compiler flags and optimisation levels consistent across experiments." },
+          "url": "https://cmake.org"
+        },
+        {
+          "name": "Docker",
+          "purpose": { "zh": "固化运行环境与资源限制，减少机器差异与噪声邻居的干扰。", "en": "Pins environments and resource limits, reducing interference from machine differences and noisy neighbours." },
+          "url": "https://www.docker.com"
+        },
+        {
+          "name": "Valgrind",
+          "purpose": { "zh": "内存错误检测与指令级剖析，用于排除正确性缺陷与量化指令开销。", "en": "Memory-error detection and instruction-level profiling for ruling out correctness defects and quantifying instruction cost." },
+          "url": "https://valgrind.org"
+        },
+        {
+          "name": "LLVM",
+          "purpose": { "zh": "编译器基础设施，用于检查生成代码质量、内联与向量化效果。", "en": "Compiler infrastructure for inspecting generated code quality, inlining and vectorisation." },
+          "url": "https://llvm.org"
+        }
+      ],
+      "datasets": [
+        {
+          "name": "SWE-bench",
+          "note": { "zh": "来自真实 GitHub issue 的软件工程任务集，用于评估自动修复与代码变更质量。", "en": "A task set drawn from real GitHub issues, used to evaluate automated repair and patch quality." }
+        },
+        {
+          "name": "PARSEC",
+          "note": { "zh": "多线程基准套件，覆盖多种计算模式，常用于可扩展性与缓存效应研究。", "en": "A multithreaded benchmark suite spanning many computation patterns, common in scalability and cache studies." }
+        },
+        {
+          "name": "DeathStarBench",
+          "note": { "zh": "微服务基准套件，用于端到端延迟分解与故障传播研究。", "en": "A microservices benchmark suite for end-to-end latency decomposition and failure-propagation studies." }
+        },
+        {
+          "name": "SPEC CPU 2017",
+          "note": { "zh": "标准化 CPU 性能基准，适合评估编译器优化与体系结构改动的真实收益。", "en": "A standardised CPU benchmark, well suited to measuring the real payoff of compiler or architecture changes." }
+        }
+      ],
+      "metrics": [
+        {
+          "id": "throughput",
+          "label": { "zh": "吞吐（ops/s）", "en": "Throughput (ops/s)" },
+          "direction": "higher",
+          "note": { "zh": "在固定并发与数据规模下测量，须同时报告是否触及 CPU、网络或磁盘上限。", "en": "Measured at fixed concurrency and data scale; state whether CPU, network or disk saturation was reached." }
+        },
+        {
+          "id": "p99_latency",
+          "label": { "zh": "P99 延迟（毫秒）", "en": "P99 latency (ms)" },
+          "direction": "lower",
+          "note": { "zh": "尾延迟比平均值更能反映用户体验，必须以分位数而非均值报告。", "en": "Tail latency reflects user experience far better than the mean; report quantiles, not averages." }
+        },
+        {
+          "id": "speedup",
+          "label": { "zh": "相对加速比", "en": "Relative speed-up" },
+          "direction": "higher",
+          "note": { "zh": "相对明确基线的加速比，需固定机器、编译选项与负载参数。", "en": "Speed-up against an explicit baseline with fixed machine, compiler flags and workload parameters." }
+        },
+        {
+          "id": "peak_rss",
+          "label": { "zh": "峰值常驻内存（MB）", "en": "Peak RSS (MB)" },
+          "direction": "lower",
+          "note": { "zh": "内存占用决定单机可承载的实例密度，是常见的隐性成本。", "en": "Memory footprint governs instance density per machine and is a common hidden cost." }
+        }
+      ],
+      "rubric": [
+        {
+          "id": "method-correctness",
+          "label": { "zh": "方法正确性", "en": "Method correctness" },
+          "weight": 0.35,
+          "description": {
+            "zh": "并发控制、内存序、错误处理与恢复路径均正确，并通过竞态检测、线性化检查或故障注入验证。",
+            "en": "Concurrency control, memory ordering, error handling and recovery paths are correct, verified by race detection, linearisability checking or fault injection."
+          }
+        },
+        {
+          "id": "experimental-sufficiency",
+          "label": { "zh": "实验充分性", "en": "Experimental sufficiency" },
+          "weight": 0.25,
+          "description": {
+            "zh": "覆盖多规模与多并发水平，报告延迟分位数而非均值，并在与基线相同的副本数、持久化与资源配额下对比。",
+            "en": "Covers multiple scales and concurrency levels, reports latency quantiles rather than means, and compares under identical replica counts, durability settings and resource quotas."
+          }
+        },
+        {
+          "id": "code-reproducibility",
+          "label": { "zh": "代码质量与可复现", "en": "Code quality and reproducibility" },
+          "weight": 0.2,
+          "description": {
+            "zh": "构建脚本、内核与库版本、硬件拓扑与实验命令全部记录，第三方能按 README 一键复跑并得到同方向结论。",
+            "en": "Build scripts, kernel and library versions, hardware topology and experiment commands are all recorded, so a third party can rerun from the README and reach the same direction of conclusion."
+          }
+        },
+        {
+          "id": "result-significance",
+          "label": { "zh": "结果显著性", "en": "Result significance" },
+          "weight": 0.1,
+          "description": {
+            "zh": "加速比超过同一环境下多次测量的波动范围，并给出分位数区间或在多台机器上复现。",
+            "en": "The speed-up exceeds run-to-run variance in the same environment, with quantile intervals or reproduction on multiple machines."
+          }
+        },
+        {
+          "id": "novelty",
+          "label": { "zh": "创新性", "en": "Novelty" },
+          "weight": 0.1,
+          "description": {
+            "zh": "在调度、一致性、编译优化或资源隔离机制上有可推广的新设计，并解释其适用边界。",
+            "en": "Offers a generalisable new design in scheduling, consistency, compiler optimisation or resource isolation, with its applicability boundary explained."
+          }
+        }
+      ],
+      "execGates": [
+        {
+          "id": "build",
+          "label": { "zh": "构建", "en": "Build" },
+          "command": "cmake --build build -j",
+          "note": { "zh": "以固定优化等级完成构建，失败或出现新增警告即中止迭代。", "en": "Builds at a fixed optimisation level; failure or new warnings halt the iteration." }
+        },
+        {
+          "id": "container-build",
+          "label": { "zh": "容器镜像构建", "en": "Container image build" },
+          "command": "docker build .",
+          "note": { "zh": "验证运行环境可从零重建，保证评测环境与开发环境一致。", "en": "Verifies the runtime environment can be rebuilt from scratch, keeping evaluation and development environments aligned." }
+        },
+        {
+          "id": "profiler-probe",
+          "label": { "zh": "剖析器可用性", "en": "Profiler availability" },
+          "command": "perf --version",
+          "note": { "zh": "确认性能计数器可用（常受权限限制），否则改用软件事件或追踪方案。", "en": "Confirms performance counters are usable (often permission-limited); otherwise fall back to software events or tracing." }
+        }
+      ],
+      "baseline": {
+        "zh": "必须对比四类基线：上游或主线实现、朴素单线程实现、同代硬件上的已知最好实现（如参考论文的工件），以及分布式场景下等副本数的共识基线（如 etcd 的 Raft 参考实现）。所有对比需覆盖故障注入与尾延迟，而不只是稳态吞吐。",
+        "en": "Must compare against four baselines: the upstream or mainline implementation, a naive single-threaded implementation, the best known implementation on the same hardware generation (for example a reference-paper artefact), and a consensus baseline with equal replica count for distributed settings (for example etcd's Raft implementation). All comparisons cover fault injection and tail latency, not just steady-state throughput."
+      },
+      "risks": [
+        { "zh": "微基准数字漂亮，但迁移到真实端到端负载后加速消失。", "en": "Micro-benchmarks look great while the speed-up vanishes under a real end-to-end workload." },
+        { "zh": "环境噪声未隔离：CPU 频率漂移、NUMA 绑定缺失或噪声邻居都会污染测量。", "en": "Environmental noise is uncontrolled: CPU-frequency drift, missing NUMA pinning or noisy neighbours all contaminate measurements." },
+        { "zh": "只报平均延迟而忽略尾延迟，P99 在高并发下可能已经恶化。", "en": "Reporting only average latency while ignoring tails, even though P99 may already have degraded under high concurrency." },
+        { "zh": "与基线配置不对等（副本数、持久化、资源配额不同），加速比不可信。", "en": "Baseline configuration differs (replica count, durability, resource quota), making the speed-up untrustworthy." }
+      ]
+    }
+  ]
+}
