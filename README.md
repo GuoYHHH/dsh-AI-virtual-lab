@@ -10,7 +10,7 @@
 <a href="package.json"><img src="https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-334155?style=flat-square" alt="需要 DSH 0.2.2-rc.3 或更高版本" /></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0f766e?style=flat-square" alt="MIT 许可证" /></a>
 
-<a href="#安装">安装</a> · <a href="#快速开始">快速开始</a> · <a href="#工作流">工作流</a>
+<a href="#安装">安装</a> · <a href="#快速开始">快速开始</a> · <a href="#工作流">工作流</a> · <a href="#openviking">OpenViking</a>
 
 <br /><br />
 
@@ -51,6 +51,12 @@ virtual_lab({
 - **分工明确。** 导师定义研究问题和成功判据，规划者制定实验、基线和指标，工程师实现，批评者和审查者核查结果。
 - **验收可追溯。** 宿主支持时，子智能体在任务目录内修改文件并运行验证命令。每轮检查加权评分、关键维度、实际执行和阻断缺陷，未通过的缺陷会反馈给下一轮。
 - **按领域组织研究。** 内置通用计算机科学、深度学习、计算机视觉、自然语言处理、医疗 AI、自动驾驶、机器人和系统八套模板。
+
+## OpenViking
+
+远程论文库使用 OpenViking 索引研究卡片并进行语义检索，结合 SQLite 全文搜索查找候选论文。插件通过只读 API 获取论文证据，审查阶段可按发布版、修订和证据编号回读原文定位。 [OpenViking 项目](https://github.com/volcengine/OpenViking)
+
+服务器发布版 `r002` 已完成 239 张研究卡片的索引，论文搜索和固定修订回读已验证。插件的远程检索集成待合入 `main`。
 
 ## 开发
 
